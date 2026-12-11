@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Обличчя">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff8f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1420" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Обличчя і залізо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, calm, a small daily ritual
+   IDEA: a pill organizer — today is a tray of four compartments you press closed
+   PICTURE: today's tray: four big rounded compartments that fill with colour when done
+   COLOUR and TYPE: white/plum ground, rose for cream, deep teal for iron; Nunito 900 + Nunito
+   LAYOUT: one column: date, tray, streaks, month calendar */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f7,#1c1420);--card:light-dark(#ffffff,#271d2c);--ink:light-dark(#2b1b2b,#f6e9f0);
+--mute:light-dark(#8a7486,#b39fb0);--line:light-dark(#f0dfe3,#3a2d40);
+--rose:#e2607f;--roseS:light-dark(#fde3ea,#4a2533);--teal:#1f8a87;--tealS:light-dark(#d9f1ef,#163a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(16px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.top h1{flex:1;margin:0;font-weight:900;font-size:clamp(26px,7vw,34px);line-height:1.05;text-wrap:balance;text-align:center}
+.top small{display:block;font-size:15px;font-weight:700;color:var(--mute);margin-top:4px}
+.nav{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 0 var(--line);font-size:22px;font-weight:800}
+.nav:disabled{opacity:.3}
+.tray{display:grid;gap:12px;background:var(--card);border-radius:28px;padding:14px;box-shadow:0 10px 30px -18px #a0405e80,0 0 0 1px var(--line)}
+.slot{display:flex;align-items:center;gap:14px;min-height:80px;border:2px dashed var(--line);border-radius:20px;padding:12px 16px;background:transparent;text-align:left;transition:background .25s,border-color .25s,transform .12s}
+.slot:active{transform:scale(.98)}
+.ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.ic svg{width:30px;height:30px}
+.lab{flex:1}.lab b{display:block;font-size:19px;font-weight:800}.lab span{font-size:14px;color:var(--mute)}
+.chk{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:900}
+.slot.on{border-style:solid}
+.slot.on.c{background:var(--roseS);border-color:var(--rose)}.slot.on.c .chk{background:var(--rose);border-color:var(--rose)}
+.slot.on.i{background:var(--tealS);border-color:var(--teal)}.slot.on.i .chk{background:var(--teal);border-color:var(--teal)}
+.slot.on .chk::after{content:"✓"}
+.slot.pop .chk{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.3)}}
+@media(prefers-reduced-motion:reduce){.slot.pop .chk{animation:none}.slot{transition:none}}
+.today{display:block;margin:10px auto 0;border:0;background:none;color:var(--rose);font-weight:800;min-height:44px;padding:0 12px}
+.today[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.st{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 0 0 1px var(--line)}
+.st b{display:block;font-size:34px;font-weight:900;line-height:1.1}
+.st span{font-size:14px;color:var(--mute)}
+.st.c b{color:var(--rose)}.st.i b{color:var(--teal)}
+.cal{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 0 0 1px var(--line)}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calh h2{flex:1;margin:0;font-size:19px;font-weight:800;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wd{font-size:13px;color:var(--mute);font-weight:700;padding-bottom:4px}
+.d{aspect-ratio:1;border:0;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;font-weight:700;padding:0}
+.d:disabled{opacity:.35;cursor:default}
+.d.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.d.now{color:var(--rose)}
+.dots{display:flex;gap:2px;height:5px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.dots i.c{background:var(--rose)}.dots i.i{background:var(--teal)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--mute);margin-top:12px}
+.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.bk{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 0 0 1px var(--line);margin-top:22px}
+.bk h2{margin:0 0 4px;font-size:19px;font-weight:800}.bk p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{flex:1 1 140px;min-height:48px;border-radius:14px;border:0;font-weight:800;padding:0 14px;background:var(--roseS);color:var(--ink)}
+.btn.pri{background:var(--rose);color:#fff}
+textarea{width:100%;min-height:110px;margin-top:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+.msg{font-size:14px;font-weight:700;margin-top:10px;min-height:1.4em}.msg.ok{color:var(--teal)}.msg.err{color:var(--rose)}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <button class="nav" id="prev" aria-label="Попередній день">‹</button>
+    <h1><span id="dTitle">Сьогодні</span><small id="dSub"></small></h1>
+    <button class="nav" id="next" aria-label="Наступний день">›</button>
+  </div>
+
+  <section class="tray" aria-label="Відмітки за день">
+    <button class="slot c" data-k="am" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 32 32"><path d="M16 4C12 10 8 14.5 8 19a8 8 0 0 0 16 0c0-4.5-4-9-8-15z" fill="#4aa8d8"/><path d="M12.5 19.5a3.5 3.5 0 0 0 3.5 3.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg></span>
+      <span class="lab"><b>Вмитися PanOxyl</b><span data-t="am">ще не вмилась</span></span><span class="chk"></span>
+    </button>
+    <button class="slot c" data-k="pm" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 32 32"><path d="M21 5a11 11 0 1 0 6 18A9 9 0 0 1 21 5z" fill="#7b6bd6"/><circle cx="24" cy="9" r="1.4" fill="#7b6bd6"/></svg></span>
+      <span class="lab"><b>Адапален</b><span data-t="pm">ще не нанесено</span></span><span class="chk"></span>
+    </button>
+    <button class="slot i" data-k="fe" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 32 32"><g transform="rotate(-35 16 16)"><rect x="5" y="11" width="22" height="10" rx="5" fill="#1f8a87"/><path d="M16 11h6a5 5 0 0 1 0 10h-6z" fill="#e2607f"/><rect x="8" y="13" width="5" height="2" rx="1" fill="#fff" opacity=".5"/></g></svg></span>
+      <span class="lab"><b>Залізо №1</b><span data-t="fe">ще не випито</span></span><span class="chk"></span>
+    </button>
+    <button class="slot i" data-k="fe2" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 32 32"><g transform="rotate(-35 16 16)"><rect x="5" y="11" width="22" height="10" rx="5" fill="#1f8a87"/><path d="M16 11h6a5 5 0 0 1 0 10h-6z" fill="#e2607f"/><rect x="8" y="13" width="5" height="2" rx="1" fill="#fff" opacity=".5"/></g></svg></span>
+      <span class="lab"><b>Залізо №2</b><span data-t="fe2">ще не випито</span></span><span class="chk"></span>
+    </button>
+  </section>
+  <button class="today" id="toToday" hidden>Повернутися до сьогодні</button>
+
+  <section class="stats">
+    <div class="st c"><b id="sC">0</b><span>днів поспіль догляд за обличчям</span></div>
+    <div class="st i"><b id="sI">0</b><span>днів поспіль залізо 2 рази</span></div>
+  </section>
+
+  <section class="cal">
+    <div class="calh">
+      <button class="nav" id="mPrev" aria-label="Попередній місяць">‹</button>
+      <h2 id="mTitle"></h2>
+      <button class="nav" id="mNext" aria-label="Наступний місяць">›</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="leg"><span><i style="background:var(--rose)"></i>обличчя</span><span><i style="background:var(--teal)"></i>залізо</span></div>
+  </section>
+  <section class="bk" aria-label="Резервна копія">
+    <h2>Резервна копія</h2>
+    <p>Відмітки зберігаються тільки на цьому телефоні. Раз на тиждень копіюй їх у Нотатки, щоб нічого не загубити.</p>
+    <div class="row">
+      <button class="btn pri" id="bCopy">Зробити копію</button>
+      <button class="btn" id="bRest">Відновити</button>
+    </div>
+    <div id="restBox" hidden>
+      <textarea id="restTxt" placeholder="Встав сюди скопійований текст"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="bApply">Відновити</button></div>
+    </div>
+    <textarea id="outTxt" readonly hidden></textarea>
+    <div class="msg" id="bMsg" role="status"></div>
+  </section>
+  <p class="note" id="note">Натисни на відмітку ще раз, щоб її зняти. Можна виправити будь-який минулий день у календарі.</p>
+</main>
+<script>
+{
+const MON=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const MONG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const WD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const todayK=()=>key(new Date());
+const LS='skin-iron-v1';
+let data={};try{data=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+let sel=todayK(),month=parse(sel);month.setDate(1);
+let col=null;
+
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}};
+const fmtT=ts=>{if(!ts)return'';const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+function render(){
+  const tk=todayK(),d=parse(sel),rec=data[sel]||{};
+  const diff=Math.round((parse(tk)-d)/864e5);
+  document.getElementById('dTitle').textContent=diff===0?'Сьогодні':diff===1?'Вчора':d.getDate()+' '+MONG[d.getMonth()];
+  document.getElementById('dSub').textContent=WD[d.getDay()]+(diff>1?'':', '+d.getDate()+' '+MONG[d.getMonth()]);
+  document.getElementById('next').disabled=sel>=tk;
+  document.getElementById('toToday').hidden=sel===tk;
+  for(const b of document.querySelectorAll('.slot')){
+    const k=b.dataset.k,on=!!rec[k];
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    const t=b.querySelector('[data-t]');
+    t.textContent=on?(rec[k+'T']?'✓ о '+fmtT(rec[k+'T']):'✓ готово'):({am:'ще не вмилась',pm:'ще не нанесено'}[k]||'ще не випито');
+  }
+  // streaks
+  const streak=ok=>{let n=0,c=parse(tk);if(!ok(data[key(c)]||{}))c=addD(c,-1);while(ok(data[key(c)]||{})){n++;c=addD(c,-1)}return n};
+  document.getElementById('sC').textContent=streak(r=>r.am&&r.pm);
+  document.getElementById('sI').textContent=streak(r=>r.fe&&r.fe2);
+  // calendar
+  document.getElementById('mTitle').textContent=MON[month.getMonth()]+' '+month.getFullYear();
+  const first=(month.getDay()+6)%7,days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  let h=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>'<div class="wd">'+w+'</div>').join('');
+  h+='<div></div>'.repeat(first);
+  for(let i=1;i<=days;i++){
+    const k=key(new Date(month.getFullYear(),month.getMonth(),i)),r=data[k]||{};
+    h+='<button class="d'+(k===sel?' sel':'')+(k===tk?' now':'')+'" data-d="'+k+'"'+(k>tk?' disabled':'')+' aria-label="'+i+' '+MONG[month.getMonth()]+'">'+i+
+      '<span class="dots"><i class="'+(r.am?'c':'')+'"></i><i class="'+(r.pm?'c':'')+'"></i><i class="'+(r.fe?'i':'')+'"></i><i class="'+(r.fe2?'i':'')+'"></i></span></button>';
+  }
+  document.getElementById('grid').innerHTML=h;
+  const now=new Date(),nm=new Date(now.getFullYear(),now.getMonth(),1);
+  document.getElementById('mNext').disabled=month>=nm;
+}
+
+function setDay(k){sel=k;const d=parse(k);if(d.getMonth()!==month.getMonth()||d.getFullYear()!==month.getFullYear()){month=new Date(d.getFullYear(),d.getMonth(),1)}render()}
+
+for(const b of document.querySelectorAll('.slot'))b.addEventListener('click',()=>{
+  const k=b.dataset.k,rec={...(data[sel]||{})};
+  rec[k]=!rec[k];rec[k+'T']=rec[k]?Date.now():null;
+  data[sel]=rec;saveLocal();render();
+  if(rec[k]){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),400)}
+  if(col)col.doc(sel).set(rec).catch(()=>{});
+});
+document.getElementById('prev').onclick=()=>setDay(key(addD(parse(sel),-1)));
+document.getElementById('next').onclick=()=>{const n=key(addD(parse(sel),1));if(n<=todayK())setDay(n)};
+document.getElementById('toToday').onclick=()=>setDay(todayK());
+document.getElementById('mPrev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);render()};
+document.getElementById('mNext').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);render()};
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.d');if(b&&!b.disabled)setDay(b.dataset.d)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+render();
+
+const msg=(t,ok)=>{const m=document.getElementById('bMsg');m.textContent=t;m.className='msg '+(ok?'ok':'err')};
+const out=document.getElementById('outTxt');
+document.getElementById('bCopy').onclick=async()=>{
+  const n=Object.keys(data).length;
+  const txt='TRACKER-BACKUP '+JSON.stringify(data);
+  out.value=txt;
+  try{await navigator.clipboard.writeText(txt);out.hidden=true;msg('Скопійовано ('+n+' дн.). Встав у Нотатки.',true)}
+  catch(e){out.hidden=false;out.focus();out.select();msg('Виділи текст нижче і скопіюй вручну.',false)}
+};
+document.getElementById('bRest').onclick=()=>{const b=document.getElementById('restBox');b.hidden=!b.hidden;if(!b.hidden)document.getElementById('restTxt').focus()};
+document.getElementById('bApply').onclick=()=>{
+  const raw=document.getElementById('restTxt').value.trim();
+  try{
+    const j=raw.indexOf('{');if(j<0)throw 0;
+    const obj=JSON.parse(raw.slice(j,raw.lastIndexOf('}')+1));
+    let n=0;const re=/^\d{4}-\d{2}-\d{2}$/;
+    for(const k in obj){if(!re.test(k)||typeof obj[k]!=='object'||!obj[k])continue;
+      const r={...(data[k]||{})};for(const f of ['am','pm','fe','fe2']){if(obj[k][f]){r[f]=true;r[f+'T']=obj[k][f+'T']||r[f+'T']||null}}
+      data[k]=r;n++}
+    if(!n)throw 0;
+    saveLocal();render();document.getElementById('restTxt').value='';document.getElementById('restBox').hidden=true;
+    msg('Відновлено днів: '+n,true);
+  }catch(e){msg('Не вдалося прочитати копію. Перевір, що вставлено весь текст.',false)}
+};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
